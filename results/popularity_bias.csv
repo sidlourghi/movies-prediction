@@ -1,0 +1,5 @@
+method,avg_train_ratings_of_recommended_movies
+Popularity,213.97655737704918
+Content-based,9.747213114754098
+SVD,131.6677049180328
+Hybrid,131.6677049180328

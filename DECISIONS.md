@@ -14,10 +14,11 @@ Small calls not fully pinned down by CLAUDE.md. Newest at the bottom.
 - Popularity "minimum 20 ratings" = minimum 20 ratings with rating >= 4.0
   (the thing being counted for the popularity score itself), not 20 ratings
   total.
-- Candidate movies at evaluation time: fit everything on train only, but at
-  both validation and test time exclude movies the user already rated in
-  train OR validation (not just train). Otherwise validation-time "already
-  seen" movies would be recommendable at test and wrongly scored as misses.
-  Applied identically during tuning (validation) and the final run (test).
+- Candidate movies at evaluation time: fit everything on train only.
+  "Already seen" to exclude from recommendations = everything the user has
+  rated *before* the window being evaluated: train only when evaluating
+  against validation, train + validation when evaluating against test.
+  Otherwise validation-rated movies would be recommendable (and scorable as
+  hits or misses) at test time, when the user has really already seen them.
 - Coverage denominator = number of distinct movies in the train set (the
   pool every recommender is allowed to draw from), not all of movies.csv.
