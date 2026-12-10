@@ -17,7 +17,7 @@
 - [x] 5.1 README
 - [x] 5.2 tests pass, notebooks run top to bottom
 - [x] 5.3 fresh-clone test (clone to /tmp, venv, deps, download w/ cert fix, split, tests, both notebooks, app - all clean)
-- [ ] 5.4 fresh-context review
+- [x] 5.4 fresh-context review (general-purpose subagent checked sections 2/4/6 - no deviations found, see git log for the commit)
 - [x] 5.5 CV line (below)
 - [ ] 6.1 LESSONS.md + lessons/
 
