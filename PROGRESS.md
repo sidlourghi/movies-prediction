@@ -12,8 +12,8 @@
 - [x] 3.3 tune n_components, alpha on validation
 - [x] 3.4 final test run -> results/metrics.csv
 - [x] 3.5 02_results.ipynb
-- [ ] 4.1 streamlit_app.py
-- [ ] 4.2 screenshot
+- [x] 4.1 streamlit_app.py
+- [x] 4.2 screenshot - skipped, no browser tool available (noted in DECISIONS.md); verified app serves 200 and renders instead
 - [ ] 5.1 README
 - [ ] 5.2 tests pass, notebooks run top to bottom
 - [ ] 5.3 fresh-clone test

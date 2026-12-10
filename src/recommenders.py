@@ -17,7 +17,11 @@ from src.data import CONFIG
 RELEVANT_THRESHOLD = CONFIG["relevant_threshold"]
 
 
-def popularity_scores(train: pd.DataFrame, movie_ids, min_ratings: int = CONFIG["popularity"]["min_ratings"]):
+def popularity_scores(
+    train: pd.DataFrame,
+    movie_ids,
+    min_ratings: int = CONFIG["popularity"]["min_ratings"],
+):
     """Score = count of ratings >= RELEVANT_THRESHOLD, zeroed out below min_ratings. Same for every user."""
     liked_counts = train[train.rating >= RELEVANT_THRESHOLD].groupby("movieId").size()
     liked_counts = liked_counts[liked_counts >= min_ratings]
@@ -28,9 +32,17 @@ def popularity_scores(train: pd.DataFrame, movie_ids, min_ratings: int = CONFIG[
 
 def build_movie_text(movies: pd.DataFrame, tags: pd.DataFrame) -> pd.Series:
     """genres + that movie's tags, lowercased, as one string per movieId."""
-    tag_text = tags.groupby("movieId")["tag"].apply(lambda s: " ".join(s.astype(str))).rename("tag_text")
+    tag_text = (
+        tags.groupby("movieId")["tag"]
+        .apply(lambda s: " ".join(s.astype(str)))
+        .rename("tag_text")
+    )
     merged = movies.set_index("movieId").join(tag_text, how="left")
-    genres_text = merged["genres"].replace("(no genres listed)", "").str.replace("|", " ", regex=False)
+    genres_text = (
+        merged["genres"]
+        .replace("(no genres listed)", "")
+        .str.replace("|", " ", regex=False)
+    )
     text = (genres_text + " " + merged["tag_text"].fillna("")).str.lower()
     return text
 
@@ -47,34 +59,93 @@ def content_scores(train: pd.DataFrame, movie_vectors, movie_ids, user_ids):
     """Cosine similarity between each user's profile (mean TF-IDF of movies they liked) and every movie."""
     movie_pos = pd.Series(range(len(movie_ids)), index=movie_ids)
     user_pos = pd.Series(range(len(user_ids)), index=user_ids)
-    liked = train[(train.rating >= RELEVANT_THRESHOLD) & train.movieId.isin(movie_pos.index) & train.userId.isin(user_pos.index)]
+    liked = train[
+        (train.rating >= RELEVANT_THRESHOLD)
+        & train.movieId.isin(movie_pos.index)
+        & train.userId.isin(user_pos.index)
+    ]
 
     rows = user_pos.loc[liked.userId].values
     cols = movie_pos.loc[liked.movieId].values
-    liked_matrix = sparse.csr_matrix((np.ones(len(rows)), (rows, cols)), shape=(len(user_ids), len(movie_ids)))
+    liked_matrix = sparse.csr_matrix(
+        (np.ones(len(rows)), (rows, cols)), shape=(len(user_ids), len(movie_ids))
+    )
 
     counts = np.asarray(liked_matrix.sum(axis=1)).ravel()
-    counts[counts == 0] = 1  # users with no liked movie in train get an all-zero profile
+    counts[counts == 0] = (
+        1  # users with no liked movie in train get an all-zero profile
+    )
     profiles = (liked_matrix @ movie_vectors).toarray() / counts[:, None]
     return cosine_similarity(profiles, movie_vectors)
 
 
-def svd_scores(train: pd.DataFrame, movie_ids, user_ids, n_components: int, seed: int = CONFIG["seed"]):
-    """Reconstruct the user-mean-centred train matrix with TruncatedSVD, add the mean back."""
+def content_scores_for_picks(movie_vectors, movie_ids, picked_movie_ids):
+    """Cosine similarity between every movie and the mean TF-IDF vector of a one-off list of picked movies."""
+    movie_pos = {m: i for i, m in enumerate(movie_ids)}
+    picked_idx = [movie_pos[m] for m in picked_movie_ids if m in movie_pos]
+    profile = np.asarray(movie_vectors[picked_idx].mean(axis=0))
+    return cosine_similarity(profile, movie_vectors).ravel()
+
+
+def fit_svd(
+    train: pd.DataFrame,
+    movie_ids,
+    user_ids,
+    n_components: int,
+    seed: int = CONFIG["seed"],
+):
+    """Fit TruncatedSVD on the user-mean-centred train matrix. Returns (svd, user_factors, user_means)."""
     movie_pos = pd.Series(range(len(movie_ids)), index=movie_ids)
     user_pos = pd.Series(range(len(user_ids)), index=user_ids)
-    train = train[train.movieId.isin(movie_pos.index) & train.userId.isin(user_pos.index)]
+    train = train[
+        train.movieId.isin(movie_pos.index) & train.userId.isin(user_pos.index)
+    ]
 
     user_means = train.groupby("userId").rating.mean().reindex(user_ids).fillna(0.0)
     centered = train.rating.values - user_means.loc[train.userId].values
     rows = user_pos.loc[train.userId].values
     cols = movie_pos.loc[train.movieId].values
-    matrix = sparse.csr_matrix((centered, (rows, cols)), shape=(len(user_ids), len(movie_ids)))
+    matrix = sparse.csr_matrix(
+        (centered, (rows, cols)), shape=(len(user_ids), len(movie_ids))
+    )
 
     svd = TruncatedSVD(n_components=n_components, random_state=seed)
     user_factors = svd.fit_transform(matrix)
+    return svd, user_factors, user_means
+
+
+def svd_scores_from_fit(svd, user_factors, user_means):
     reconstruction = user_factors @ svd.components_
     return reconstruction + user_means.values[:, None]
+
+
+def svd_scores(
+    train: pd.DataFrame,
+    movie_ids,
+    user_ids,
+    n_components: int,
+    seed: int = CONFIG["seed"],
+):
+    """Reconstruct the user-mean-centred train matrix with TruncatedSVD, add the mean back."""
+    svd, user_factors, user_means = fit_svd(
+        train, movie_ids, user_ids, n_components, seed
+    )
+    return svd_scores_from_fit(svd, user_factors, user_means)
+
+
+def project_new_user_svd(
+    svd, global_mean: float, movie_ids, picked_movie_ids, liked_rating: float = 5.0
+):
+    """Fold a user who isn't in train into a fitted SVD: picked movies get liked_rating - global_mean,
+    everything else 0 (same convention as an existing user's centred, mostly-unobserved row), then project
+    through the trained components and add global_mean back."""
+    movie_pos = {m: i for i, m in enumerate(movie_ids)}
+    picked_idx = [movie_pos[m] for m in picked_movie_ids if m in movie_pos]
+    vector = np.zeros((1, len(movie_ids)))
+    vector[0, picked_idx] = liked_rating - global_mean
+    user_factors = svd.transform(vector)
+    reconstruction = user_factors @ svd.components_
+    return (reconstruction + global_mean).ravel()
 
 
 def normalize_per_user(scores):
@@ -87,10 +158,14 @@ def normalize_per_user(scores):
 
 
 def hybrid_scores(svd_score_matrix, content_score_matrix, alpha: float):
-    return alpha * normalize_per_user(svd_score_matrix) + (1 - alpha) * normalize_per_user(content_score_matrix)
+    return alpha * normalize_per_user(svd_score_matrix) + (
+        1 - alpha
+    ) * normalize_per_user(content_score_matrix)
 
 
-def top_k_recommendations(scores, movie_ids, user_ids, seen_mask, k: int = CONFIG["top_k"]):
+def top_k_recommendations(
+    scores, movie_ids, user_ids, seen_mask, k: int = CONFIG["top_k"]
+):
     """seen_mask: boolean array same shape as scores, True where that user/movie pair must be excluded."""
     masked = np.where(seen_mask, -np.inf, scores)
     movie_ids_arr = np.asarray(movie_ids)

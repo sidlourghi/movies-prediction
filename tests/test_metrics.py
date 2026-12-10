@@ -42,7 +42,11 @@ def test_relevant_movies_per_user():
         {
             "userId": [1, 1, 2],
             "movieId": [10, 20, 30],
-            "rating": [5.0, 3.0, 4.5],  # user 1's rating of movie 20 is below the 4.0 threshold
+            "rating": [
+                5.0,
+                3.0,
+                4.5,
+            ],  # user 1's rating of movie 20 is below the 4.0 threshold
         }
     )
     relevant = relevant_movies_per_user(eval_df, user_ids=[1, 2, 3])
