@@ -1,0 +1,17 @@
+seed: 42
+relevant_threshold: 4.0
+top_k: 10
+
+popularity:
+  min_ratings: 20
+
+svd:
+  n_components_grid: [10, 20, 50, 100]
+
+hybrid:
+  alpha_grid: [0, 0.25, 0.5, 0.75, 1]
+
+paths:
+  raw_dir: data/raw/ml-latest-small
+  processed_dir: data/processed
+  results_dir: results

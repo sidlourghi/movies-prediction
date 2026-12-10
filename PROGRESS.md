@@ -1,0 +1,22 @@
+# Progress
+
+- [x] 0.1 skeleton, .gitignore, requirements.txt, config.yaml, ruff hook
+- [ ] 1.1 download + src/data.py (load, split, save)
+- [ ] 1.2 01_eda.ipynb
+- [ ] 1.3 tests/test_split.py
+- [ ] 2.1 popularity + content-based
+- [ ] 2.2 svd + hybrid
+- [ ] 2.3 sanity check notebook cell
+- [ ] 3.1 src/evaluate.py
+- [ ] 3.2 tests/test_metrics.py
+- [ ] 3.3 tune n_components, alpha on validation
+- [ ] 3.4 final test run -> results/metrics.csv
+- [ ] 3.5 02_results.ipynb
+- [ ] 4.1 streamlit_app.py
+- [ ] 4.2 screenshot
+- [ ] 5.1 README
+- [ ] 5.2 tests pass, notebooks run top to bottom
+- [ ] 5.3 fresh-clone test
+- [ ] 5.4 fresh-context review
+- [ ] 5.5 CV line
+- [ ] 6.1 LESSONS.md + lessons/
