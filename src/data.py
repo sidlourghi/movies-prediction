@@ -23,7 +23,9 @@ def load_tags(raw_dir: Path = RAW_DIR) -> pd.DataFrame:
     return pd.read_csv(raw_dir / "tags.csv")
 
 
-def time_split(ratings: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def time_split(
+    ratings: pd.DataFrame,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Per user, sorted by time: last 5 ratings -> test, the 5 before -> validation, rest -> train."""
     sorted_ratings = ratings.sort_values(["userId", "timestamp", "movieId"])
     # position counted from the most recent rating (0 = most recent)
@@ -34,7 +36,12 @@ def time_split(ratings: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.Da
     return train, val, test
 
 
-def save_splits(train: pd.DataFrame, val: pd.DataFrame, test: pd.DataFrame, out_dir: Path = PROCESSED_DIR) -> None:
+def save_splits(
+    train: pd.DataFrame,
+    val: pd.DataFrame,
+    test: pd.DataFrame,
+    out_dir: Path = PROCESSED_DIR,
+) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     train.to_csv(out_dir / "train.csv", index=False)
     val.to_csv(out_dir / "val.csv", index=False)
@@ -45,7 +52,9 @@ def main() -> None:
     ratings = load_ratings()
     train, val, test = time_split(ratings)
     save_splits(train, val, test)
-    print(f"train: {len(train)}  val: {len(val)}  test: {len(test)}  users: {ratings.userId.nunique()}")
+    print(
+        f"train: {len(train)}  val: {len(val)}  test: {len(test)}  users: {ratings.userId.nunique()}"
+    )
 
 
 if __name__ == "__main__":

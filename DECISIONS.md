@@ -22,3 +22,10 @@ Small calls not fully pinned down by CLAUDE.md. Newest at the bottom.
   hits or misses) at test time, when the user has really already seen them.
 - Coverage denominator = number of distinct movies in the train set (the
   pool every recommender is allowed to draw from), not all of movies.csv.
+- App's hybrid alpha and SVD n_components are hardcoded from the validation
+  tuning in `02_results.ipynb` rather than read from `results/tuning_*.csv`
+  at startup - one less moving part, and they only change if re-tuned.
+- Task 4.2 (browser screenshot of the app) is conditional on "if a browser
+  tool is available" - none is available in this environment, so it's
+  skipped. Verified the app runs and renders (curl to localhost:8501 -> 200)
+  instead.
