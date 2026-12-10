@@ -14,9 +14,18 @@
 - [x] 3.5 02_results.ipynb
 - [x] 4.1 streamlit_app.py
 - [x] 4.2 screenshot - skipped, no browser tool available (noted in DECISIONS.md); verified app serves 200 and renders instead
-- [ ] 5.1 README
-- [ ] 5.2 tests pass, notebooks run top to bottom
+- [x] 5.1 README
+- [x] 5.2 tests pass, notebooks run top to bottom
 - [ ] 5.3 fresh-clone test
 - [ ] 5.4 fresh-context review
-- [ ] 5.5 CV line
+- [x] 5.5 CV line (below)
 - [ ] 6.1 LESSONS.md + lessons/
+
+## CV line (task 5.5, real numbers from results/metrics.csv)
+
+> **Movie Mind: Movie Recommender** (pandas, scikit-learn, Streamlit). Built
+> and compared popularity, content-based (TF-IDF), collaborative (truncated
+> SVD) and hybrid recommenders on MovieLens with a time-based evaluation:
+> hybrid reached 0.019 Precision@10 vs 0.018 for the popularity baseline.
+> Analysed popularity bias and built a local app that explains each
+> recommendation. [GitHub link]
