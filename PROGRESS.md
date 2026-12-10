@@ -16,7 +16,7 @@
 - [x] 4.2 screenshot - skipped, no browser tool available (noted in DECISIONS.md); verified app serves 200 and renders instead
 - [x] 5.1 README
 - [x] 5.2 tests pass, notebooks run top to bottom
-- [x] 5.3 fresh-clone test (clone to /tmp, venv, deps, download w/ cert fix, split, tests, both notebooks, app - all clean)
+- [x] 5.3 fresh-clone test - first pass used `python -m pytest` and missed that bare `pytest` (what the README says) couldn't find `src`; re-ran strictly against the README's own commands, caught it, added `pytest.ini`, also fixed a real NaN bug in the app's movie picker, re-verified clean end to end (download w/ cert fix, split, tests, both notebooks, app)
 - [x] 5.4 fresh-context review (general-purpose subagent checked sections 2/4/6 - no deviations found, see git log for the commit)
 - [x] 5.5 CV line (below)
 - [x] 6.1 LESSONS.md + lessons/ (00 through 08, all 9 files)
