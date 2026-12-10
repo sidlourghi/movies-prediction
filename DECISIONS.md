@@ -29,3 +29,7 @@ Small calls not fully pinned down by CLAUDE.md. Newest at the bottom.
   tool is available" - none is available in this environment, so it's
   skipped. Verified the app runs and renders (curl to localhost:8501 -> 200)
   instead.
+- `jupyter`/`nbconvert` are not in requirements.txt - section 4 fixes that
+  file's contents, and neither `src/`, `tests/`, nor the app ever import
+  jupyter. README's "How to run" installs it separately, right before the
+  two lines that actually need it.
