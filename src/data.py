@@ -5,9 +5,10 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-CONFIG = yaml.safe_load(Path(__file__).parent.parent.joinpath("config.yaml").read_text())
-RAW_DIR = Path(CONFIG["paths"]["raw_dir"])
-PROCESSED_DIR = Path(CONFIG["paths"]["processed_dir"])
+PROJECT_ROOT = Path(__file__).parent.parent
+CONFIG = yaml.safe_load((PROJECT_ROOT / "config.yaml").read_text())
+RAW_DIR = PROJECT_ROOT / CONFIG["paths"]["raw_dir"]
+PROCESSED_DIR = PROJECT_ROOT / CONFIG["paths"]["processed_dir"]
 
 
 def load_ratings(raw_dir: Path = RAW_DIR) -> pd.DataFrame:
