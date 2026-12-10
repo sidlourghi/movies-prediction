@@ -147,6 +147,7 @@ python -m src.data          # builds data/processed/{train,val,test}.csv
 pytest                      # tests/test_split.py, tests/test_metrics.py
 
 # notebooks/01_eda.ipynb and notebooks/02_results.ipynb regenerate results/*
+pip install jupyter  # not a project dependency, only needed to run the notebooks
 jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda.ipynb
 jupyter nbconvert --to notebook --execute --inplace notebooks/02_results.ipynb
 

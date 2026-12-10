@@ -44,12 +44,13 @@ def load_models():
 
 movies, movie_ids, movie_vectors, svd, global_mean = load_models()
 titles = movies.set_index("movieId")["title"]
+selectable_titles = titles.reindex(movie_ids)  # only movies the models were fit on
 
 st.title("Movie Mind")
 st.write("Pick 3 to 10 movies you like, get 10 recommendations with a reason for each.")
 
-choices = st.multiselect("Movies you like", options=movies.title, max_selections=10)
-picked_ids = movies[movies.title.isin(choices)].movieId.tolist()
+choices = st.multiselect("Movies you like", options=selectable_titles, max_selections=10)
+picked_ids = selectable_titles[selectable_titles.isin(choices)].index.tolist()
 
 if len(picked_ids) < 3:
     st.info("Pick at least 3 movies.")
