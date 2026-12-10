@@ -16,7 +16,7 @@
 - [x] 4.2 screenshot - skipped, no browser tool available (noted in DECISIONS.md); verified app serves 200 and renders instead
 - [x] 5.1 README
 - [x] 5.2 tests pass, notebooks run top to bottom
-- [ ] 5.3 fresh-clone test
+- [x] 5.3 fresh-clone test (clone to /tmp, venv, deps, download w/ cert fix, split, tests, both notebooks, app - all clean)
 - [ ] 5.4 fresh-context review
 - [x] 5.5 CV line (below)
 - [ ] 6.1 LESSONS.md + lessons/
