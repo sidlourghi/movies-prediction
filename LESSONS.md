@@ -13,10 +13,9 @@
 | 04 | [Hybrid و Cold Start](lessons/04_hybrid_and_cold_start.md) | 30 دقيقة |
 | 05 | [التقييم (Evaluation)](lessons/05_evaluation.md) | 30 دقيقة |
 | 06 | [التطبيق و GitHub](lessons/06_app_and_github.md) | 25 دقيقة |
-| 07 | [التحضير لمقابلة العمل](lessons/07_interview_prep.md) | 30 دقيقة |
 | 08 | [اجعل المشروع ملكك](lessons/08_make_it_yours.md) | أسبوع كامل |
 
-المجموع تقريبا 4 ساعات للدروس 00-07، بالإضافة إلى أسبوع للدرس 08.
+المجموع تقريبا 3 ساعات للدروس 00-06، بالإضافة إلى أسبوع للدرس 08.
 
 ## قائمة التحقق (Checklist)
 

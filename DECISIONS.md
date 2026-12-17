@@ -1,12 +1,12 @@
 # Decisions
 
-Small calls not fully pinned down by CLAUDE.md. Newest at the bottom.
+Small calls not fully pinned down by the project spec. Newest at the bottom.
 
 - Dataset download: files.grouplens.org serves a cert chain missing its
   intermediate (InCommon OVG2C). Fetched the intermediate from its AIA URL
   and verify against that instead of disabling TLS verification.
 - Added `pyyaml` to requirements.txt (needed to read `config.yaml`, not
-  listed in CLAUDE.md section 4 but required for the file to be more than
+  listed in the original spec but required for the file to be more than
   decoration).
 - `data/raw/` and `data/processed/` are both git-ignored. Both regenerate
   from the downloadable zip via `src/data.py`; no reason to commit derived
