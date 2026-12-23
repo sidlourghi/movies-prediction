@@ -8,3 +8,9 @@ __pycache__/
 .pytest_cache/
 .claude/
 CLAUDE.md
+
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+data/cache/

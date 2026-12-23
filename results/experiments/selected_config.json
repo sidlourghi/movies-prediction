@@ -1,0 +1,65 @@
+{
+  "models": {
+    "popularity": {},
+    "content_v1": {},
+    "svd": {
+      "n_components": 50
+    },
+    "content": {
+      "tag_weight": 0,
+      "decade_weight": 0.3,
+      "profile": "liked"
+    },
+    "pure_svd": {
+      "interactions": "liked",
+      "n_components": 50
+    },
+    "item_knn": {
+      "interactions": "liked",
+      "n_neighbors": 100,
+      "shrink": 10
+    },
+    "ease": {
+      "interactions": "liked",
+      "reg": 100
+    },
+    "als": {
+      "n_factors": 256,
+      "confidence": 1,
+      "reg": 10
+    }
+  },
+  "hybrid": {
+    "method": "weighted",
+    "members": [
+      "ease",
+      "content"
+    ],
+    "side_weight": 0.02
+  },
+  "selection": {
+    "metric": "ndcg_at_k",
+    "split": "validation",
+    "warm_users": {
+      "selected": "ease",
+      "incumbent": "ease",
+      "challenger": "hybrid",
+      "gain": 0.000232,
+      "gain_ci": [
+        -1e-05,
+        0.000683
+      ]
+    },
+    "new_users": {
+      "selected": "ease",
+      "incumbent": "ease",
+      "challenger": "als",
+      "gain": 0.000595,
+      "gain_ci": [
+        -0.003376,
+        0.004476
+      ]
+    },
+    "deployed": "ease"
+  }
+}

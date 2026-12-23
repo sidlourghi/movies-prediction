@@ -1,9 +1,21 @@
-pandas
-numpy
-scikit-learn
-scipy
-matplotlib
-streamlit
-pytest
-ruff
-pyyaml
+# Python 3.12 or newer. Pinned to the versions that produced the published results.
+
+# models and evaluation
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.10.0
+scipy==1.18.1
+threadpoolctl==3.8.0
+PyYAML==6.0.5
+
+# app
+streamlit==1.69.0
+altair==6.4.0
+babel==2.19.0
+pycountry==26.2.16
+requests==2.34.2
+
+# notebooks (figures) and development
+matplotlib==3.11.2
+pytest==9.2.0
+ruff==0.17.8

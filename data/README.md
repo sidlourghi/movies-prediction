@@ -1,7 +1,14 @@
 # Data
 
 Dataset: [MovieLens ml-latest-small](https://files.grouplens.org/datasets/movielens/ml-latest-small.zip),
-downloaded 2026-12-10.
+first downloaded 2026-12-10. To get it:
+
+```
+python -m src.data --download
+```
+
+This checks the SHA-256 of the zip against `config.yaml`, unpacks it to `data/raw/` and writes the three splits to
+`data/processed/`.
 
 | file | rows | size |
 |---|---|---|
@@ -14,7 +21,7 @@ downloaded 2026-12-10.
 (checked, not assumed), which is why the time-based split below can afford
 to spend ratings on a test and a validation tail per user.
 
-`links.csv` is not used.
+`links.csv` holds the IMDb and TMDB ids. The app uses them to look up descriptions; no model sees them.
 
 ## License
 
@@ -26,5 +33,4 @@ cite:
 > History and Context. ACM Transactions on Interactive Intelligent Systems
 > (TiiS) 5, 4: 19:1-19:19. https://doi.org/10.1145/2827872
 
-`data/raw/` and `data/processed/` are git-ignored; run `src/data.py` (see
-the main README) to regenerate them from this zip.
+`data/raw/`, `data/processed/` and `data/cache/` (saved web answers) are git-ignored and can be deleted at any time.

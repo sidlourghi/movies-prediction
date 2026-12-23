@@ -11,6 +11,7 @@ from scipy import sparse
 from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
+from sklearn.preprocessing import normalize
 
 from src.data import CONFIG
 
@@ -53,6 +54,70 @@ def fit_content_vectors(movie_text: pd.Series, movie_ids):
     vectorizer = TfidfVectorizer()
     movie_vectors = vectorizer.fit_transform(text_ordered)
     return vectorizer, movie_vectors
+
+
+def fit_structured_content_vectors(
+    movies: pd.DataFrame,
+    tags: pd.DataFrame,
+    movie_ids,
+    tag_weight: float = 1.0,
+    decade_weight: float = 0.0,
+):
+    """One TF-IDF block per kind of feature, each L2-normalised, then weighted and joined.
+
+    Differences from fit_content_vectors, which treats everything as one bag of words:
+    - a genre is one token ("Sci-Fi" is not split into "sci" and "fi");
+    - a tag is one phrase ("dark comedy" does not match the genre Comedy);
+    - a heavily tagged movie does not drown out its own genres, because the blocks are normalised apart.
+    """
+    catalogue = movies.set_index("movieId").reindex(movie_ids)
+    genres = catalogue["genres"].replace("(no genres listed)", "").fillna("")
+    tag_phrases = (
+        tags.assign(tag=tags.tag.astype(str).str.lower().str.strip())
+        .drop_duplicates(["movieId", "tag"])
+        .groupby("movieId")["tag"]
+        .agg("|".join)
+        .reindex(movie_ids)
+        .fillna("")
+    )
+    years = catalogue["title"].str.extract(r"\((\d{4})\)\s*$", expand=False)
+    decades = years.str[:3].fillna("")
+
+    blocks = []
+    for text, weight in (
+        (genres, 1.0),
+        (tag_phrases, tag_weight),
+        (decades, decade_weight),
+    ):
+        if weight > 0 and (text != "").any():
+            vectorizer = TfidfVectorizer(tokenizer=_split_pipes, token_pattern=None)
+            blocks.append(weight * vectorizer.fit_transform(text))
+    return normalize(sparse.hstack(blocks, format="csr"))
+
+
+def _split_pipes(text: str) -> list[str]:
+    return [token for token in text.split("|") if token]
+
+
+def centered_profile_scores(train: pd.DataFrame, movie_vectors, movie_ids, user_ids):
+    """Like content_scores, but every rating counts: above the user's own mean pulls the profile towards a
+    movie, below it pushes away."""
+    ratings = centered_ratings(train, movie_ids, user_ids)
+    return cosine_similarity(ratings @ movie_vectors, movie_vectors)
+
+
+def centered_ratings(train: pd.DataFrame, movie_ids, user_ids) -> sparse.csr_matrix:
+    """Sparse user x movie matrix of (rating - that user's mean)."""
+    movie_pos = pd.Series(range(len(movie_ids)), index=movie_ids)
+    user_pos = pd.Series(range(len(user_ids)), index=user_ids)
+    train = train[
+        train.movieId.isin(movie_pos.index) & train.userId.isin(user_pos.index)
+    ]
+    centered = train.rating - train.groupby("userId").rating.transform("mean")
+    positions = (user_pos.loc[train.userId].values, movie_pos.loc[train.movieId].values)
+    return sparse.csr_matrix(
+        (centered.values, positions), shape=(len(user_ids), len(movie_ids))
+    )
 
 
 def content_scores(train: pd.DataFrame, movie_vectors, movie_ids, user_ids):
@@ -164,16 +229,33 @@ def hybrid_scores(svd_score_matrix, content_score_matrix, alpha: float):
 
 
 def top_k_recommendations(
-    scores, movie_ids, user_ids, seen_mask, k: int = CONFIG["top_k"]
+    scores,
+    movie_ids,
+    user_ids,
+    seen_mask,
+    k: int = CONFIG["top_k"],
+    tie_seed: int = CONFIG["seed"],
 ):
-    """seen_mask: boolean array same shape as scores, True where that user/movie pair must be excluded."""
-    masked = np.where(seen_mask, -np.inf, scores)
-    movie_ids_arr = np.asarray(movie_ids)
-    top_idx = np.argpartition(-masked, kth=k - 1, axis=1)[:, :k]
+    """seen_mask: boolean array same shape as scores, True where that user/movie pair must be excluded.
+
+    Ties are broken by a fixed random movie order. Breaking them by movieId would look harmless but is not:
+    low ids are the oldest, most-rated movies in MovieLens, so it would quietly add a popularity signal to
+    any model that produces many ties (content-based does). A user with fewer than k unseen movies gets a
+    shorter list, never a seen movie as padding.
+    """
+    masked = np.where(seen_mask, -np.inf, np.round(scores, 10))
+    order = np.random.default_rng(tie_seed).permutation(masked.shape[1])
+    shuffled = -masked[:, order]
+    shuffled_ids = np.asarray(movie_ids)[order]
+    k = min(k, shuffled.shape[1])
+    thresholds = np.partition(shuffled, k - 1, axis=1)[:, k - 1]
+
     recommendations = {}
     for i, user_id in enumerate(user_ids):
-        ordered = top_idx[i][np.argsort(-masked[i, top_idx[i]])]
-        recommendations[user_id] = movie_ids_arr[ordered].tolist()
+        candidates = np.flatnonzero(shuffled[i] <= thresholds[i])
+        candidates = candidates[np.isfinite(shuffled[i, candidates])]
+        best_first = candidates[np.argsort(shuffled[i, candidates], kind="stable")]
+        recommendations[user_id] = shuffled_ids[best_first[:k]].tolist()
     return recommendations
 
 

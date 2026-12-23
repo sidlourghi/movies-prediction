@@ -2,6 +2,10 @@ seed: 42
 relevant_threshold: 4.0
 top_k: 10
 
+dataset:
+  url: https://files.grouplens.org/datasets/movielens/ml-latest-small.zip
+  sha256: 696d65a3dfceac7c45750ad32df2c259311949efec81f0f144fdfb91ebc9e436
+
 popularity:
   min_ratings: 20
 
@@ -11,7 +15,51 @@ svd:
 hybrid:
   alpha_grid: [0, 0.25, 0.5, 0.75, 1]
 
+# src/experiments.py. Grids and the selection metric were fixed before the first run. The ALS grid was moved
+# twice, on validation only, because its best point kept landing on the edge of the grid.
+experiments:
+  selection_metric: ndcg_at_k
+  bootstrap_samples: 10000
+  cold_start_profile_sizes: [3, 5, 10]
+  cold_start_folds: 5
+  global_train_share: 0.8
+  content:
+    tag_weight: [0, 0.5, 1, 2]
+    decade_weight: [0, 0.3]
+    profile: [liked, centered]
+  pure_svd:
+    interactions: [liked, rated]
+    n_components: [5, 10, 20, 50, 100]
+  item_knn:
+    interactions: [liked, rated]
+    n_neighbors: [20, 50, 100, 200]
+    shrink: [0, 10, 50]
+  ease:
+    interactions: [liked, rated]
+    reg: [10, 30, 100, 300, 1000]
+  als:
+    n_factors: [32, 64, 128, 256]
+    confidence: [1, 4, 10]
+    reg: [10, 30, 100]
+  fusion:
+    content_weight: [0.02, 0.05, 0.1, 0.2, 0.3]
+    rrf_k: [10, 60]
+    adaptive_c: [5, 20, 50]
+    rerank_candidates: [30, 100]
+
 paths:
   raw_dir: data/raw/ml-latest-small
   processed_dir: data/processed
   results_dir: results
+
+exchange_rates:
+  url: https://open.er-api.com/v6/latest/USD
+  timeout_seconds: 5
+  cache_file: data/cache/exchange_rates.json
+
+metadata:
+  cache_dir: data/cache/metadata
+  cache_days: 30
+  timeout_seconds: 4
+  pause_seconds: 120  # after a connection failure, do not make every page wait for the timeout again
+  user_agent: movie-recommender-demo/1.0
