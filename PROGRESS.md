@@ -19,7 +19,7 @@
 - [x] 5.3 fresh-clone test - first pass used `python -m pytest` and missed that bare `pytest` (what the README says) couldn't find `src`; re-ran strictly against the README's own commands, caught it, added `pytest.ini`, also fixed a real NaN bug in the app's movie picker, re-verified clean end to end (download w/ cert fix, split, tests, both notebooks, app)
 - [x] 5.4 review against the project spec - no deviations found
 - [x] 5.5 CV line (below)
-- [x] 6.1 LESSONS.md + lessons/ (00 through 08, all 9 files)
+- [x] 6.1 LESSONS.md + lessons/ (00 through 08; 07 was removed later)
 
 ## Second version
 
